@@ -67,6 +67,13 @@ namespace Services.Workers
                         json = System.Text.Encoding.UTF8.GetString(buffer);
                     }
                 }
+
+                if (string.IsNullOrEmpty(json))
+                {
+                    throw new KeyNotFoundException("No data found in the memory-mapped file.");
+                }
+
+                JsonDocument.Parse(json).Dispose();
             }
             catch (Exception ex)
             {
