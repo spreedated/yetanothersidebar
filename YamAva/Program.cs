@@ -61,8 +61,6 @@ namespace YamAva
                 {
                     return new WeatherWorker(new SerilogLoggerProvider().CreateLogger("weather"), Globals.UserConfig.RuntimeConfiguration.WeatherApiComApiKey);
                 });
-                builder.Services.AddSingleton<BlenderWorker>();
-                builder.Services.AddSingleton<GodotWorker>();
                 builder.Services.AddSingleton(sp =>
                 {
                     return new FpvSoftwareWorker(new SerilogLoggerProvider().CreateLogger("fpv_software"));
@@ -102,15 +100,19 @@ namespace YamAva
 #pragma warning restore CA1416 // Validate platform compatibility
                 }
 
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<SteamControllerWorker>());
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<InstalledSoftwareWorker>());
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<GodotWorker>());
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<BlenderWorker>());
+                builder.Services.AddSingleton<EndOfLifeWorker>(sp =>
+                {
+                    return new EndOfLifeWorker(new SerilogLoggerProvider().CreateLogger("endoflife"));
+                });
+
+                builder.Services.AddHostedService(sp => sp.GetRequiredService<SteamControllerWorker>());
+                builder.Services.AddHostedService(sp => sp.GetRequiredService<InstalledSoftwareWorker>());
                 builder.Services.AddHostedService(sp => sp.GetRequiredService<LgDeviceWorker>());
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<WeatherWorker>());
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<FpvSoftwareWorker>());
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<UniFiWorker>());
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<UniFiThroughputWorker>());
+                builder.Services.AddHostedService(sp => sp.GetRequiredService<WeatherWorker>());
+                builder.Services.AddHostedService(sp => sp.GetRequiredService<FpvSoftwareWorker>());
+                builder.Services.AddHostedService(sp => sp.GetRequiredService<UniFiWorker>());
+                builder.Services.AddHostedService(sp => sp.GetRequiredService<UniFiThroughputWorker>());
+                builder.Services.AddHostedService(sp => sp.GetRequiredService<EndOfLifeWorker>());
 
                 if (OperatingSystem.IsWindows())
                 {

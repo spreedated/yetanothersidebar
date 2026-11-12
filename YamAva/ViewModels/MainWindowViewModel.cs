@@ -111,12 +111,6 @@ namespace YamAva.ViewModels
                     Whoopstor3 = new Version(1, 0, 0)
                 };
 
-                this.Blender = new(1, 1, 1);
-                this.Godot = new(1, 1, 1);
-
-                this.BlenderVersionColor = GetBrush(VERSION_CURRENT_BRUSH_KEY);
-                this.GodotVersionColor = GetBrush(VERSION_NEWER_BRUSH_KEY);
-
                 this.AudioVolume = (int)Math.Abs(0.56f * 100);
 
                 this.SteamControllerModel = new()
@@ -166,14 +160,9 @@ namespace YamAva.ViewModels
 
                 this.TopMostEnabled = Globals.UserConfig.RuntimeConfiguration.TopMost;
 
-                Globals.BackgroundServices.Services.GetService<BlenderWorker>().LatestVersionUpdated += (s, v) =>
+                Globals.BackgroundServices.Services.GetService<EndOfLifeWorker>().LatestEolDataUpdated += (s, v) =>
                 {
-                    this.Blender = v;
-                };
-
-                Globals.BackgroundServices.Services.GetService<GodotWorker>().LatestVersionUpdated += (s, v) =>
-                {
-                    this.Godot = v;
+                    this.EolResponse = v;
                 };
 
                 Globals.BackgroundServices.Services.GetService<InstalledSoftwareWorker>().InstalledSoftwareUpdated += (s, v) =>
@@ -415,23 +404,22 @@ namespace YamAva.ViewModels
             Task.Run(async () => await Globals.UserConfig.SaveAsync());
         }
 
-        #region Software Versions
+        #region End of Life
         [ObservableProperty]
-        public partial Version Blender { get; set; }
-        partial void OnBlenderChanged(Version value)
+        public partial EolResponse EolResponse { get; set; }
+        partial void OnEolResponseChanged(EolResponse value)
         {
             this.CompareToInstalledSoftware();
         }
+
+        [ObservableProperty]
+        public partial Version Blender { get; set; }
 
         [ObservableProperty]
         public partial SolidColorBrush BlenderVersionColor { get; set; } = new SolidColorBrush(Colors.WhiteSmoke);
 
         [ObservableProperty]
         public partial Version Godot { get; set; }
-        partial void OnGodotChanged(Version value)
-        {
-            this.CompareToInstalledSoftware();
-        }
 
         [ObservableProperty]
         public partial SolidColorBrush GodotVersionColor { get; set; } = new SolidColorBrush(Colors.WhiteSmoke);
@@ -584,8 +572,14 @@ namespace YamAva.ViewModels
                         this.WhoopStorVersionColor = GetVersionColor(this.FpvSoftwareVersions.Whoopstor3, this.InstalledSoftware.Whoopstor);
                     }
 
-                    this.BlenderVersionColor = GetVersionColor(this.Blender, this.InstalledSoftware.Blender);
-                    this.GodotVersionColor = GetVersionColor(this.Godot, this.InstalledSoftware.Godot);
+                    if (this.EolResponse != null)
+                    {
+                        this.Blender = this.EolResponse.Products.FirstOrDefault(x => x.Name.Equals("blender", StringComparison.CurrentCultureIgnoreCase))?.Version;
+                        this.Godot = this.EolResponse.Products.FirstOrDefault(x => x.Name.Equals("godot", StringComparison.CurrentCultureIgnoreCase))?.Version;
+
+                        this.BlenderVersionColor = GetVersionColor(this.Blender, this.InstalledSoftware.Blender);
+                        this.GodotVersionColor = GetVersionColor(this.Godot, this.InstalledSoftware.Godot);
+                    }
                 }
             });
         }
