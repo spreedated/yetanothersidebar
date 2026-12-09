@@ -74,7 +74,7 @@ namespace Services.Workers
             Task<Version> bfw = Task.Run<Version>(() => ReadVersionFromGithubJson("https://api.github.com/repos/betaflight/betaflight/releases/latest"));
             Task<Version> etx = Task.Run<Version>(() => ReadVersionFromGithubJson("https://api.github.com/repos/EdgeTX/EdgeTX/releases/latest"));
             Task<Version> bjay = Task.Run<Version>(() => ReadVersionFromGithubJson("https://api.github.com/repos/bird-sanctuary/bluejay/releases/latest"));
-            Task<Version> whoop = Task.Run<Version>(() => ReadWhoopstor3Scraper());
+            Task<string> whoop = Task.Run<string>(() => ReadWhoopstor3Scraper());
 
             await Task.WhenAll(e, bfw, etx, bjay, whoop);
 
@@ -89,7 +89,7 @@ namespace Services.Workers
             return res;
         }
 
-        private static async Task<Version> ReadWhoopstor3Scraper()
+        private static async Task<string> ReadWhoopstor3Scraper()
         {
             string html = null;
 
@@ -110,21 +110,14 @@ namespace Services.Workers
             HtmlDocument doc = new();
             doc.LoadHtml(html);
 
-            HtmlNode node = doc.DocumentNode.SelectSingleNode("//a[contains(@title, 'WhoopStor') and contains(@title, 'V3')]");
+            HtmlNode node = doc.DocumentNode.SelectSingleNode("//div[contains(@id, 'page_content')]//h3//strong");
 
             if (node == null)
             {
                 return default;
             }
 
-            string vers = node.Attributes["title"].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Last();
-
-            if (!Version.TryParse(vers, out Version v))
-            {
-                return default;
-            }
-
-            return v;
+            return node.InnerText.ToLower().Replace("v","");
         }
 
         private static async Task<Version> ReadVersionFromGithubJson(string url)

@@ -108,7 +108,7 @@ namespace YamAva.ViewModels
                     BlueJay = new Version(1, 2, 3),
                     EdgeTX = new Version(3, 4, 5),
                     ExpressLRS = new Version(2, 3, 4),
-                    Whoopstor3 = new Version(1, 0, 0)
+                    Whoopstor3 = "1.0.0"
                 };
 
                 this.AudioVolume = (int)Math.Abs(0.56f * 100);
@@ -344,6 +344,21 @@ namespace YamAva.ViewModels
             }
         }
         #endregion
+
+        private static SolidColorBrush GetVersionColor(string latest, string installed)
+        {
+            if (latest == null || installed == null)
+            {
+                return GetBrush(VERSION_CURRENT_BRUSH_KEY);
+            }
+
+            if (latest.Equals(installed, StringComparison.InvariantCultureIgnoreCase))
+            {
+                return GetBrush(VERSION_CURRENT_BRUSH_KEY);
+            }
+
+            return GetBrush(VERSION_OLD_BRUSH_KEY);
+        }
 
         private static SolidColorBrush GetVersionColor(Version latest, Version installed)
         {

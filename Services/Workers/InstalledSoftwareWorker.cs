@@ -14,6 +14,7 @@ namespace Services.Workers
         private readonly FileSystemWatcher _watcher;
         private readonly string _configPath;
         private readonly ILogger _logger;
+        private readonly SemaphoreSlim _fileAccessGate = new(1,1);
 
         public InstalledSoftware InstalledSoftware { get; private set; }
 
@@ -59,7 +60,6 @@ namespace Services.Workers
                     await this.Process();
 
                     base.RaiseProcessedFinished();
-                    this.InstalledSoftwareUpdated?.Invoke(this, this.InstalledSoftware);
                 }
                 catch (Exception ex)
                 {
@@ -81,8 +81,16 @@ namespace Services.Workers
 
         public override async Task Process()
         {
+            if (_fileAccessGate.CurrentCount <= 0)
+            {
+                return;
+            }
+
+            await _fileAccessGate.WaitAsync();
+
             if (!File.Exists(Path.Combine(_configPath, SOFTAREPACK_FILENNAME)))
             {
+                _fileAccessGate.Release();
                 return;
             }
 
@@ -91,7 +99,9 @@ namespace Services.Workers
                 this.InstalledSoftware = await JsonSerializer.DeserializeAsync<InstalledSoftware>(fs);
             }
 
+            this.InstalledSoftwareUpdated?.Invoke(this, this.InstalledSoftware);
             _logger?.LogTrace("Installed software updated.");
+            _fileAccessGate.Release();
         }
     }
 }

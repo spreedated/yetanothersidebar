@@ -24,6 +24,6 @@ namespace Services.Models
         public Version EdgeTx { get; set; }
 
         [JsonPropertyName("whoopstor")]
-        public Version Whoopstor { get; set; }
+        public string Whoopstor { get; set; }
     }
 }
