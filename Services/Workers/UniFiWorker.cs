@@ -18,7 +18,7 @@ namespace Services.Workers
 {
     public class UniFiWorker : ServiceWorker
     {
-        private const int _defaultIntervalSeconds = 10;
+        private const int DEFAULT_INTERVAL_SECONDS = 10;
 
         private readonly ILogger _logger;
         private readonly string[] _validSslThumbprints;
@@ -75,7 +75,7 @@ namespace Services.Workers
 
             using (HttpClient client = this.CreateHttpClient())
             {
-                IUnifiEndpoints rr = RestService.For<IUnifiEndpoints>(client);
+                IUnifiEndpoints rr = RestService.ForGenerated<IUnifiEndpoints>(client);
 
                 ApiResponse<string> loginResponse = await rr.LoginAsync(_credentials);
 
@@ -100,7 +100,7 @@ namespace Services.Workers
 
             using (HttpClient client = this.CreateHttpClient())
             {
-                IUnifiEndpoints rr = RestService.For<IUnifiEndpoints>(client);
+                IUnifiEndpoints rr = RestService.ForGenerated<IUnifiEndpoints>(client);
 
                 ApiResponse<string> statsResponse = await rr.GetStatsAsync();
 
@@ -167,12 +167,12 @@ namespace Services.Workers
                 catch (Exception ex)
                 {
                     _logger?.LogError(ex, "Process error");
-                    await Task.Delay(TimeSpan.FromSeconds(_defaultIntervalSeconds), stoppingToken);
+                    await Task.Delay(TimeSpan.FromSeconds(DEFAULT_INTERVAL_SECONDS), stoppingToken);
 
                     continue;
                 }
 
-                await Task.Delay(TimeSpan.FromSeconds(_defaultIntervalSeconds), stoppingToken);
+                await Task.Delay(TimeSpan.FromSeconds(DEFAULT_INTERVAL_SECONDS), stoppingToken);
             }
         }
     }

@@ -7,7 +7,7 @@ namespace Services.Converters
 {
     public class WeatherApiDateTimeConverter : JsonConverter<DateTime>
     {
-        private static readonly string[] Formats =
+        private static readonly string[] _formats =
         [
             "yyyy-MM-dd HH:mm",     // "2026-05-31 03:35"
             "yyyy-MM-dd",            // "2026-05-31"
@@ -23,7 +23,7 @@ namespace Services.Converters
                 return DateTime.MinValue;
             }
 
-            if (DateTime.TryParseExact(dateString, Formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime result))
+            if (DateTime.TryParseExact(dateString, _formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime result))
             {
                 return result;
             }

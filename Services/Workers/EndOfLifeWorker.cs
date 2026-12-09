@@ -21,7 +21,7 @@ namespace Services.Workers
             "godot"
         ];
 
-        private const int _defaultIntervalSeconds = 60 * 60;
+        private const int DEFAULT_INTERVAL_SECONDS = 60 * 60;
         private readonly ILogger _logger;
         public event EventHandler<EolResponse> LatestEolDataUpdated;
         public EolResponse LatestData { get; private set; }
@@ -58,7 +58,7 @@ namespace Services.Workers
             {
                 using (HttpClient client = CreateHttpClient())
                 {
-                    IEndOfLifeEndpoints rr = RestService.For<IEndOfLifeEndpoints>(client);
+                    IEndOfLifeEndpoints rr = RestService.ForGenerated<IEndOfLifeEndpoints>(client);
 
                     ApiResponse<string> dataResponse = await rr.GetProductData(p);
 
@@ -101,12 +101,12 @@ namespace Services.Workers
                 catch (Exception ex)
                 {
                     _logger?.LogError(ex, "Process error");
-                    await Task.Delay(TimeSpan.FromSeconds(_defaultIntervalSeconds), stoppingToken);
+                    await Task.Delay(TimeSpan.FromSeconds(DEFAULT_INTERVAL_SECONDS), stoppingToken);
 
                     continue;
                 }
 
-                await Task.Delay(TimeSpan.FromSeconds(_defaultIntervalSeconds), stoppingToken);
+                await Task.Delay(TimeSpan.FromSeconds(DEFAULT_INTERVAL_SECONDS), stoppingToken);
             }
         }
     }

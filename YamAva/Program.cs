@@ -105,13 +105,13 @@ namespace YamAva
                     return new EndOfLifeWorker(new SerilogLoggerProvider().CreateLogger("endoflife"));
                 });
 
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<SteamControllerWorker>());
+                builder.Services.AddHostedService(sp => sp.GetRequiredService<SteamControllerWorker>());
                 builder.Services.AddHostedService(sp => sp.GetRequiredService<InstalledSoftwareWorker>());
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<LgDeviceWorker>());
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<WeatherWorker>());
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<FpvSoftwareWorker>());
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<UniFiWorker>());
-                //builder.Services.AddHostedService(sp => sp.GetRequiredService<UniFiThroughputWorker>());
+                builder.Services.AddHostedService(sp => sp.GetRequiredService<LgDeviceWorker>());
+                builder.Services.AddHostedService(sp => sp.GetRequiredService<WeatherWorker>());
+                builder.Services.AddHostedService(sp => sp.GetRequiredService<FpvSoftwareWorker>());
+                builder.Services.AddHostedService(sp => sp.GetRequiredService<UniFiWorker>());
+                builder.Services.AddHostedService(sp => sp.GetRequiredService<UniFiThroughputWorker>());
                 builder.Services.AddHostedService(sp => sp.GetRequiredService<EndOfLifeWorker>());
 
                 if (OperatingSystem.IsWindows())

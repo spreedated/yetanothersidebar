@@ -21,7 +21,7 @@ namespace Services.Workers
 
         public const string WEATHER_API_BASE_URL = "https://api.weatherapi.com/v1/";
 
-        private static readonly JsonSerializerOptions JsonOptions = new()
+        private static readonly JsonSerializerOptions _jsonOptions = new()
         {
             PropertyNameCaseInsensitive = true,
             NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString,
@@ -95,9 +95,9 @@ namespace Services.Workers
         {
             var refitSettings = new RefitSettings
             {
-                ContentSerializer = new SystemTextJsonContentSerializer(JsonOptions)
+                ContentSerializer = new SystemTextJsonContentSerializer(_jsonOptions)
             };
-            IWeatherEndpoints restService = RestService.For<IWeatherEndpoints>(WEATHER_API_BASE_URL, refitSettings);
+            IWeatherEndpoints restService = RestService.ForGenerated<IWeatherEndpoints>(WEATHER_API_BASE_URL, refitSettings);
 
             try
             {
