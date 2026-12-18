@@ -97,7 +97,7 @@ namespace Services.Workers
             {
                 ContentSerializer = new SystemTextJsonContentSerializer(_jsonOptions)
             };
-            IWeatherEndpoints restService = RestService.ForGenerated<IWeatherEndpoints>(WEATHER_API_BASE_URL, refitSettings);
+            IWeatherEndpoints restService = RestService.For<IWeatherEndpoints>(WEATHER_API_BASE_URL, refitSettings);
 
             try
             {

@@ -75,7 +75,7 @@ namespace Services.Workers
 
             using (HttpClient client = this.CreateHttpClient())
             {
-                IUnifiEndpoints rr = RestService.ForGenerated<IUnifiEndpoints>(client);
+                IUnifiEndpoints rr = RestService.For<IUnifiEndpoints>(client);
 
                 ApiResponse<string> loginResponse = await rr.LoginAsync(_credentials);
 
@@ -100,7 +100,7 @@ namespace Services.Workers
 
             using (HttpClient client = this.CreateHttpClient())
             {
-                IUnifiEndpoints rr = RestService.ForGenerated<IUnifiEndpoints>(client);
+                IUnifiEndpoints rr = RestService.For<IUnifiEndpoints>(client);
 
                 ApiResponse<string> statsResponse = await rr.GetStatsAsync();
 

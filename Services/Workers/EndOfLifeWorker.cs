@@ -58,7 +58,7 @@ namespace Services.Workers
             {
                 using (HttpClient client = CreateHttpClient())
                 {
-                    IEndOfLifeEndpoints rr = RestService.ForGenerated<IEndOfLifeEndpoints>(client);
+                    IEndOfLifeEndpoints rr = RestService.For<IEndOfLifeEndpoints>(client);
 
                     ApiResponse<string> dataResponse = await rr.GetProductData(p);
 
